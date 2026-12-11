@@ -11,6 +11,7 @@ import type {
   StockIssue,
   StockItem,
   StockMove,
+  StockReturn,
   TransferOut,
   UserProfile,
 } from "./types";
@@ -126,5 +127,24 @@ export function useStockMoves(itemId: string | null) {
 export function useStockIssue(supplyId: string) {
   const [data, setData] = useState<StockIssue | null | undefined>(undefined);
   useEffect(() => backend.watchStockIssue(supplyId, setData), [supplyId]);
+  return data;
+}
+
+export function useReturns(): Live<StockReturn[]> {
+  const [state, setState] = useState<Live<StockReturn[]>>({ data: null, error: null });
+  useEffect(
+    () =>
+      backend.watchReturns(
+        (data) => setState({ data, error: null }),
+        (error) => setState((st) => ({ ...st, error })),
+      ),
+    [],
+  );
+  return state;
+}
+
+export function useReturn(supplyId: string) {
+  const [data, setData] = useState<StockReturn | null | undefined>(undefined);
+  useEffect(() => backend.watchReturn(supplyId, setData), [supplyId]);
   return data;
 }
