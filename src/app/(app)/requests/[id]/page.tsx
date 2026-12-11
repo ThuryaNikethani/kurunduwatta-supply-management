@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ChevronRight, Pencil, Plus, X } from "lucide-react";
 import { ActionPanel } from "@/components/ActionPanel";
+import { ReturnPanel } from "@/components/ReturnPanel";
 import { StockIssuePanel } from "@/components/StockIssuePanel";
 import { EmptyState } from "@/components/common";
 import { BackBar, ForwardNote, ReturnNote } from "@/components/DetailBits";
@@ -163,6 +164,8 @@ export default function SupplyDetail() {
 
       {/* Once approved, supervisors and HR take the dry goods out of the store (the chef only sees it). */}
       {d.status === "approved" && d.items.length > 0 && <div className="no-print"><StockIssuePanel supply={d} /></div>}
+      {/* After cooking: unused ingredients back to the store (chef writes, supervisor/HR approve). */}
+      {d.status === "approved" && d.items.length > 0 && <ReturnPanel supply={d} />}
 
       {d.status === "approved" && (
         <Card>
