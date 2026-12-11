@@ -12,6 +12,7 @@ import {
   FlaskConical,
   LayoutDashboard,
   LogOut,
+  Package,
   Menu,
   PlusCircle,
   Receipt,
@@ -52,6 +53,8 @@ const NAV: { href: string; key: TKey; roles: Role[]; Icon: LucideIcon }[] = [
   { href: "/requests/new", key: "nav.newList", roles: ["chef"], Icon: PlusCircle },
   { href: "/reports", key: "nav.reports", roles: ["hr"], Icon: BarChart3 },
   { href: "/bills", key: "nav.bills", roles: ["hr"], Icon: Receipt },
+  // The store is open to everyone; only supervisors and HR change it.
+  { href: "/stock", key: "nav.stock", roles: ["chef", "supervisor", "hr"], Icon: Package },
   { href: "/notifications", key: "nav.notifications", roles: ["chef", "supervisor", "hr"], Icon: Bell },
   { href: "/users", key: "nav.users", roles: ["hr"], Icon: Users },
 ];
