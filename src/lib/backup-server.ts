@@ -22,6 +22,7 @@ const TABLES = [
   "stock_issues",
   "purchase_orders",
   "bills",
+  "stock_returns",
 ];
 
 async function allRows(admin: SupabaseClient, table: string) {
