@@ -6,6 +6,7 @@ import type {
   OrderHistoryEntry,
   PurchaseOrder,
   StockIssue,
+  StockReturn,
   StockItem,
   StockMove,
   AppNotification,
@@ -39,6 +40,7 @@ interface State {
   stock?: StockItem[];
   moves?: StockMove[];
   issues?: StockIssue[];
+  returns?: StockReturn[];
   orders?: PurchaseOrder[];
   /** Photos are kept as data links in practice mode. */
   bills?: Bill[];
@@ -466,6 +468,83 @@ export const demoBackend: Backend = {
     const me = st.users.find((u) => u.uid === currentSession());
     mutate((s) => {
       s.issues = [...(s.issues ?? []), { supplyId, lines, byName: me?.name ?? "", createdAt: Date.now() }];
+    });
+  },
+
+  watchReturns(cb) {
+    return watch((s) => [...(s.returns ?? [])].sort((a, b) => b.createdAt - a.createdAt), cb);
+  },
+
+  watchReturn(supplyId, cb) {
+    return watch((s) => (s.returns ?? []).find((r) => r.supplyId === supplyId) ?? null, cb);
+  },
+
+  async submitReturn(supplyId, supplyTitle, lines, entry) {
+    await delay();
+    const st = load();
+    const me = st.users.find((u) => u.uid === currentSession());
+    const cur = (st.returns ?? []).find((r) => r.supplyId === supplyId);
+    if (me?.role !== "chef") throw new Error("permission denied");
+    if (!cur) {
+      if (st.supply.find((l) => l.id === supplyId)?.status !== "approved") throw new Error("this step is not allowed");
+      mutate((s) => {
+        s.returns = [...(s.returns ?? []), {
+          supplyId, supplyTitle, lines, status: "pending_supervisor", history: [entry],
+          createdBy: me.uid, createdByName: me.name, createdAt: Date.now(), updatedAt: Date.now(),
+        }];
+      });
+      return;
+    }
+    if (cur.status !== "returned_to_chef") throw new Error("this step is not allowed");
+    mutate((s) => {
+      const r = s.returns!.find((x) => x.supplyId === supplyId)!;
+      Object.assign(r, { lines, status: "pending_supervisor", history: [...r.history, entry], updatedAt: Date.now() });
+    });
+  },
+
+  async sendBackReturn(supplyId, entry) {
+    await delay();
+    const cur = (load().returns ?? []).find((r) => r.supplyId === supplyId);
+    if (!cur || cur.status !== "pending_supervisor") throw new Error("this step is not allowed");
+    if (!entry.note.trim()) throw new Error("a reason is needed to send it back");
+    mutate((s) => {
+      const r = s.returns!.find((x) => x.supplyId === supplyId)!;
+      Object.assign(r, { status: "returned_to_chef", history: [...r.history, entry], updatedAt: Date.now() });
+    });
+  },
+
+  async approveReturn(supplyId, entry) {
+    await delay();
+    const st = load();
+    const cur = (st.returns ?? []).find((r) => r.supplyId === supplyId);
+    const list = st.supply.find((l) => l.id === supplyId);
+    if (!cur || cur.status !== "pending_supervisor" || !list) throw new Error("nothing waiting to approve");
+    const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+    const pair = (a: string, b: string) => a === b || ["g|kg", "kg|g", "ml|l", "l|ml"].includes(`${a}|${b}`);
+    // Same rule as the database: store items must have been taken out first.
+    const kept = list.items.some((it) => (st.stock ?? []).some((si) => same(si.name, it.name) && pair(si.unit, it.unit)));
+    if (kept && !(st.issues ?? []).some((i) => i.supplyId === supplyId)) throw new Error("take the list out of the store first");
+    for (const l of cur.lines) {
+      if (!(l.qty > 0) || !l.name.trim()) continue;
+      const stock = load().stock ?? [];
+      let item = stock.find((si) => same(si.name, l.name) && si.unit === l.unit);
+      let amount = l.qty;
+      if (!item) {
+        item = stock.find((si) => same(si.name, l.name) && pair(si.unit, l.unit));
+        if (item) amount = l.unit === "g" || l.unit === "ml" ? l.qty / 1000 : l.qty * 1000;
+      }
+      if (!item) {
+        const id = newId();
+        mutate((s) => {
+          s.stock = [...(s.stock ?? []), { id, name: l.name.trim(), unit: l.unit, qty: 0, minQty: 0, updatedAt: Date.now() }];
+        });
+        item = (load().stock ?? []).find((si) => si.id === id)!;
+      }
+      demoStockChange(item.id, amount, "return", list.title, "return", supplyId);
+    }
+    mutate((s) => {
+      const r = s.returns!.find((x) => x.supplyId === supplyId)!;
+      Object.assign(r, { status: "approved", history: [...r.history, entry], updatedAt: Date.now() });
     });
   },
 
