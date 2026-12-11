@@ -143,7 +143,7 @@ export interface StockItem {
   updatedAt?: number;
 }
 
-export type StockReason = "issue" | "receive" | "adjust";
+export type StockReason = "issue" | "receive" | "adjust" | "return";
 
 export interface StockMove {
   id: string;
@@ -172,6 +172,37 @@ export interface StockIssue {
   lines: StockLine[];
   byName: string;
   createdAt: number;
+}
+
+/** Unused ingredients of an approved list going back to the store (one per list). */
+export type ReturnStatus = "pending_supervisor" | "returned_to_chef" | "approved";
+export type ReturnAction = "return_submit" | "return_resubmit" | "return_back" | "return_approve";
+
+export interface ReturnLine {
+  name: string;
+  unit: Unit;
+  qty: number;
+}
+
+export interface ReturnEntry {
+  at: number;
+  uid: string;
+  name: string;
+  role: Role;
+  action: ReturnAction;
+  note: string;
+}
+
+export interface StockReturn {
+  supplyId: string;
+  supplyTitle: string;
+  lines: ReturnLine[];
+  status: ReturnStatus;
+  history: ReturnEntry[];
+  createdBy: string;
+  createdByName: string;
+  createdAt: number;
+  updatedAt: number;
 }
 
 export type OrderStatus = "pending_hr" | "returned" | "approved" | "received";
@@ -208,7 +239,7 @@ export interface PurchaseOrder {
 
 /** What a notification is about. */
 export type NotifKind = DocKind | "po";
-export type AnyAction = Action | OrderAction;
+export type AnyAction = Action | OrderAction | ReturnAction;
 
 export interface AppNotification {
   id: string;
