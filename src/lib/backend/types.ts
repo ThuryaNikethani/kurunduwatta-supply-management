@@ -7,6 +7,9 @@ import type {
   StockIssue,
   StockItem,
   StockLine,
+  StockReturn,
+  ReturnEntry,
+  ReturnLine,
   StockMove,
   Unit,
   DocKind,
@@ -91,6 +94,16 @@ export interface Backend {
   watchStockIssue(supplyId: string, cb: (issue: StockIssue | null) => void): Unsub;
   /** Take an approved supply list out of stock (once). */
   issueSupply(supplyId: string, lines: StockLine[]): Promise<void>;
+
+  // unused ingredients back to the store (ඉතුරු බඩු)
+  watchReturns(cb: (returns: StockReturn[]) => void, onError?: (e: Error) => void): Unsub;
+  watchReturn(supplyId: string, cb: (ret: StockReturn | null) => void): Unsub;
+  /** Chef: write (or correct and resend) what was not used. */
+  submitReturn(supplyId: string, supplyTitle: string, lines: ReturnLine[], entry: ReturnEntry): Promise<void>;
+  /** Supervisor/HR: send it back to the chef with a reason. */
+  sendBackReturn(supplyId: string, entry: ReturnEntry): Promise<void>;
+  /** Supervisor/HR: add every line to the store. */
+  approveReturn(supplyId: string, entry: ReturnEntry): Promise<void>;
 
   // purchase orders (ඇණවුම්)
   watchOrders(cb: (orders: PurchaseOrder[]) => void, onError?: (e: Error) => void): Unsub;
