@@ -19,6 +19,10 @@ const ICON: Record<AnyAction, { Icon: typeof Send; cls: string }> = {
   po_approve: { Icon: CheckCircle2, cls: "bg-leaf/30 text-leaf-deep" },
   po_return: { Icon: Undo2, cls: "bg-destructive/10 text-destructive" },
   po_receive: { Icon: PackageCheck, cls: "bg-leaf/30 text-leaf-deep" },
+  return_submit: { Icon: Send, cls: "bg-amber/20 text-amber-deep" },
+  return_resubmit: { Icon: Send, cls: "bg-amber/20 text-amber-deep" },
+  return_back: { Icon: Undo2, cls: "bg-destructive/10 text-destructive" },
+  return_approve: { Icon: PackageCheck, cls: "bg-leaf/30 text-leaf-deep" },
 };
 
 export function Timeline({ history }: { history: (HistoryEntry | OrderHistoryEntry)[] }) {
