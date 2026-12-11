@@ -43,6 +43,10 @@ const si = {
   "did.forward_to_hr": "එච්.ආර්. එකට යැව්වා",
   "did.approve": "අනුමත කළා",
   "did.reject_to_supervisor": "සුපවයිසර්ට ආපහු යැව්වා",
+  "did.return_submit": "ඉතුරු බඩු ගබඩාවට දාන්න යැව්වා",
+  "did.return_resubmit": "ඉතුරු බඩු ආයෙත් යැව්වා",
+  "did.return_back": "ඉතුරු බඩු චෙෆ්ට ආපහු යැව්වා",
+  "did.return_approve": "ඉතුරු බඩු ගබඩාවට එකතු කළා",
 
   // මෙනුව
   "nav.dashboard": "මුල් පිටුව",
@@ -248,7 +252,10 @@ const si = {
   "reports.topDishes": "වැඩිපුරම හැදුව කෑම",
   "reports.leftoverDishes": "ඉතුරු වුණ කෑම",
   "reports.ingredients": "මේ මාසේ ඕන වුණ බඩු (එකතුව)",
-  "reports.ingredientsHint": "අනුමත ලැයිස්තු වල බඩු එකතුව.",
+  "reports.ingredientsHint": "අනුමත ලැයිස්තු වල බඩු එකතුව. ඉතුරු වෙලා ගබඩාවට ආපහු ආව ප්‍රමාණයත් පෙන්නනවා.",
+  "reports.took": "ගත්තේ",
+  "reports.returned": "ඉතුරු (ගබඩාවට)",
+  "reports.used": "පාවිච්චි කළේ",
 
   // iPhone
   "ios.title": "අයිෆෝන් එකට පණිවිඩ ගන්න",
@@ -336,6 +343,7 @@ const si = {
   "stock.reason.issue": "නිකුත් කළා",
   "stock.reason.receive": "ලැබුණා",
   "stock.reason.adjust": "හැදුවා",
+  "stock.reason.return": "ඉතුරු ආපහු ආවා",
   "stock.notEnough": "ගබඩාවේ ඒ තරම් නෑ.",
   "issue.title": "ගබඩාවෙන් නිකුත් කිරීම",
   "issue.intro": "ගබඩාවේ තියෙන බඩු විතරක් මෙතනින් අඩු වෙනවා. එක පාරයි කරන්න පුළුවන්.",
@@ -352,6 +360,30 @@ const si = {
   "issue.doneBy": "{name} · {time}",
   "issue.shortTitle": "මදි බඩු {n}ක් තියෙනවා",
   "issue.waiting": "සුපවයිසර් ගබඩාවෙන් නිකුත් කරනකම්.",
+
+  // ඉතුරු බඩු ගබඩාවට
+  "ret.title": "ඉතුරු බඩු ගබඩාවට",
+  "ret.intro": "උයන්නේ නැතුව ඉතුරු වුණ අමු බඩු ගබඩාවට ආපහු දාන්න.",
+  "ret.start": "ඉතුරු බඩු ලියන්න",
+  "ret.help": "ඉතුරු වුණ ප්‍රමාණ විතරක් ලියන්න. ඉතුරු නැති බඩු හිස්ව තියන්න.",
+  "ret.took": "ගත්තේ {qty}",
+  "ret.left": "ඉතුරු",
+  "ret.send": "සුපවයිසර්ට යවන්න",
+  "ret.resend": "ආයෙත් සුපවයිසර්ට යවන්න",
+  "ret.noLines": "අඩුම තරමේ එක බඩුවක ඉතුරු ප්‍රමාණය දාන්න.",
+  "ret.tooMuch": "ගත්තට වඩා ඉතුරු වෙන්න බෑ.",
+  "ret.waiting": "සුපවයිසර් බලනකම්.",
+  "ret.approve": "ගබඩාවට එකතු කරන්න",
+  "ret.sendBack": "චෙෆ්ට ආපහු යවන්න",
+  "ret.reasonPh": "ආපහු යවන්නේ ඇයි?",
+  "ret.needReason": "ආපහු යවනවා නම් හේතුව ලියන්න.",
+  "ret.done": "ගබඩාවට එකතු කළා",
+  "ret.doneBy": "{name} · {time}",
+  "ret.issueFirst": "මේ ලැයිස්තුවේ ගබඩාවේ තියෙන බඩු තියෙනවා. ඉස්සෙල්ලා උඩ තියෙන “ගබඩාවෙන් නිකුත් කරන්න” ඔබන්න.",
+  "ret.newItem": "ගබඩාවට අලුතින්",
+  "ret.none": "චෙෆ් තාම ඉතුරු බඩු ලියලා නෑ.",
+  "ret.sent": "යැව්වා.",
+  "ret.work": "ඉතුරු බඩු ගබඩාවට: {title}",
 
   // බිල්පත්
   "bills.title": "බිල්පත්",
@@ -437,6 +469,8 @@ export function errorText(e: unknown) {
   if (/already-set-up/i.test(m)) return translate("setup.done");
   if (/stock-exists|stock_items_name_unit_idx/i.test(m)) return translate("stock.exists");
   if (/not enough stock/i.test(m)) return translate("stock.notEnough");
+  if (/take the list out of the store first/i.test(m)) return translate("ret.issueFirst");
+  if (/reason is needed to send it back/i.test(m)) return translate("ret.needReason");
   if (/reason is needed/i.test(m)) return translate("stock.reasonRequired");
   if (/weak_password|password should be/i.test(m)) return translate("v.password");
   if (/network|offline|unavailable/i.test(m)) return translate("err.network");
