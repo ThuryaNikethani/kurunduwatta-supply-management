@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { qty } from "@/lib/format";
-import { useSupplyLists, useTransferOuts } from "@/lib/hooks";
+import { useReturns, useSupplyLists, useTransferOuts } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import { buildMonthReport, currentMonth, shiftMonth } from "@/lib/reports";
 
@@ -20,12 +20,13 @@ export default function ReportsPage() {
   const { t } = useI18n();
   const lists = useSupplyLists();
   const transfers = useTransferOuts();
+  const returns = useReturns();
   const [month, setMonth] = useState(currentMonth);
   const [showTable, setShowTable] = useState(false);
 
   const r = useMemo(
-    () => (lists.data && transfers.data ? buildMonthReport(month, lists.data, transfers.data) : null),
-    [month, lists.data, transfers.data],
+    () => (lists.data && transfers.data ? buildMonthReport(month, lists.data, transfers.data, returns.data ?? []) : null),
+    [month, lists.data, transfers.data, returns.data],
   );
   const people = r ? r.peopleGuests + r.peopleStaff : 0;
   const series = [
@@ -165,7 +166,9 @@ export default function ReportsPage() {
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t("supply.item")}</TableHead>
-                      <TableHead className="text-right">{t("supply.qty")}</TableHead>
+                      <TableHead className="text-right">{t("reports.took")}</TableHead>
+                      <TableHead className="text-right">{t("reports.returned")}</TableHead>
+                      <TableHead className="text-right">{t("reports.used")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -173,6 +176,8 @@ export default function ReportsPage() {
                       <TableRow key={`${i.name}|${i.unit}`}>
                         <TableCell>{i.name}</TableCell>
                         <TableCell className="text-right tabular-nums">{qty(i.qty, i.unit)}</TableCell>
+                        <TableCell className="text-right tabular-nums text-leaf-deep">{i.returned > 0 ? qty(i.returned, i.unit) : "—"}</TableCell>
+                        <TableCell className="text-right tabular-nums">{qty(i.used, i.unit)}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
