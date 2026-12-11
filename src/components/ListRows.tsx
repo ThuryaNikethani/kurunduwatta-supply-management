@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, ClipboardList, Soup, type LucideIcon } from "lucide-react";
+import { ChevronRight, ClipboardList, PackagePlus, Soup, type LucideIcon } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
-import { formatDate } from "@/lib/format";
+import { Badge } from "@/components/ui/badge";
+import { formatDate, qty } from "@/lib/format";
 import { useI18n, type TKey } from "@/lib/i18n";
-import type { SupplyList, TransferOut } from "@/lib/types";
+import type { StockReturn, SupplyList, TransferOut } from "@/lib/types";
 
 /** One line per list: name, a short detail, and its status colour. */
 function Row({ href, title, Icon, meta, badge }: { href: string; title: string; Icon: LucideIcon; meta: string; badge: React.ReactNode }) {
@@ -28,6 +29,15 @@ export function SupplyRow({ d }: { d: SupplyList }) {
     <Row href={`/requests/${d.id}`} title={d.title} Icon={ClipboardList} badge={<StatusBadge status={d.status} />}
       meta={[formatDate(d.eventDate), d.audience !== "staff" && t(`meal.${d.meal}` as TKey), t("supply.calcFor", { n: d.guestCount, d: d.days ?? 1 })]
         .filter(Boolean).join(" · ")} />
+  );
+}
+
+export function ReturnRow({ r }: { r: StockReturn }) {
+  const { t } = useI18n();
+  return (
+    <Row href={`/requests/${r.supplyId}`} title={t("ret.work", { title: r.supplyTitle })} Icon={PackagePlus}
+      badge={<Badge variant="outline" className="border-amber text-amber-deep">{t("ret.waiting")}</Badge>}
+      meta={r.lines.map((l) => `${l.name} ${qty(l.qty, l.unit)}`).join(" · ")} />
   );
 }
 
