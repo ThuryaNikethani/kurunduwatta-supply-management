@@ -1,11 +1,11 @@
 "use client";
 
 import { CardsSkeleton } from "@/components/common";
-import { SupplyRow, TransferRow } from "@/components/ListRows";
+import { ReturnRow, SupplyRow, TransferRow } from "@/components/ListRows";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
-import { useSupplyLists, useTransferOuts } from "@/lib/hooks";
+import { useReturns, useSupplyLists, useTransferOuts } from "@/lib/hooks";
 import { errorText, useI18n } from "@/lib/i18n";
 import type { SupplyList, TransferOut } from "@/lib/types";
 import { WAITING_ON } from "@/lib/workflow";
@@ -16,13 +16,16 @@ export default function WorkPage() {
   const { t } = useI18n();
   const supply = useSupplyLists();
   const transfers = useTransferOuts();
+  const returns = useReturns();
 
   if (!profile) return null;
   const mine = (d: SupplyList | TransferOut) => WAITING_ON[d.status] === profile.role;
   const s = (supply.data ?? []).filter(mine);
   const tr = (transfers.data ?? []).filter(mine);
-  const waiting = s.length + tr.length;
-  const error = supply.error || transfers.error;
+  // Unused ingredients the chef sent back to the store, waiting for approval.
+  const rt = (returns.data ?? []).filter((r) => r.status === "pending_supervisor");
+  const waiting = s.length + tr.length + rt.length;
+  const error = supply.error || transfers.error || returns.error;
 
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-6">
@@ -36,7 +39,7 @@ export default function WorkPage() {
       )}
       <Card>
         <CardContent className="grid gap-2">
-          {!supply.data || !transfers.data ? (
+          {!supply.data || !transfers.data || !returns.data ? (
             <CardsSkeleton count={2} />
           ) : waiting === 0 ? (
             <p className="py-6 text-center text-lg text-muted-foreground">{t("dash.nothing")}</p>
@@ -44,6 +47,7 @@ export default function WorkPage() {
             <>
               {s.map((d) => <SupplyRow key={d.id} d={d} />)}
               {tr.map((d) => <TransferRow key={d.id} d={d} />)}
+              {rt.map((r) => <ReturnRow key={r.supplyId} r={r} />)}
             </>
           )}
         </CardContent>
