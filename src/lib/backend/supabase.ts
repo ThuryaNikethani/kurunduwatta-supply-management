@@ -7,6 +7,7 @@ import type {
   PurchaseOrder,
   Recipe,
   StockIssue,
+  StockReturn,
   StockItem,
   StockMove,
   TransferOut,
@@ -26,6 +27,11 @@ function profileFromRow(row: Row): UserProfile {
 }
 
 /** PostgREST may return numeric columns as strings. */
+const returnFromRow = (r: Row): StockReturn => {
+  const x = fromRow<StockReturn>(r);
+  return { ...x, lines: (x.lines ?? []).map((l) => ({ ...l, qty: num(l.qty) })), createdAt: num(x.createdAt), updatedAt: num(x.updatedAt) };
+};
+
 const num = (v: unknown) => Number(v ?? 0);
 const stockFromRow = (r: Row): StockItem => {
   const s = fromRow<StockItem>(r);
@@ -526,6 +532,68 @@ export const supabaseBackend: Backend = {
 
   async issueSupply(supplyId, lines) {
     const { error } = await supabase.rpc("issue_supply", { p_supply: supplyId, p_lines: lines });
+    fail(error);
+  },
+
+  watchReturns(cb, onError) {
+    return live(
+      "stock_returns",
+      async () => {
+        const { data, error } = await supabase.from("stock_returns").select("*").order("created_at", { ascending: false });
+        fail(error);
+        return (data ?? []).map((r) => returnFromRow(r));
+      },
+      cb,
+      { onError },
+    );
+  },
+
+  watchReturn(supplyId, cb) {
+    if (!UUID.test(supplyId)) {
+      setTimeout(() => cb(null), 0);
+      return () => {};
+    }
+    return live(
+      "stock_returns",
+      async () => {
+        const { data, error } = await supabase.from("stock_returns").select("*").eq("supply_id", supplyId).maybeSingle();
+        fail(error);
+        return data ? returnFromRow(data) : null;
+      },
+      cb,
+      { filter: `supply_id=eq.${supplyId}` },
+    );
+  },
+
+  async submitReturn(supplyId, supplyTitle, lines, entry) {
+    const { data: cur, error: readError } = await supabase.from("stock_returns").select("history").eq("supply_id", supplyId).maybeSingle();
+    fail(readError);
+    if (!cur) {
+      const { error } = await supabase
+        .from("stock_returns")
+        .insert({ supply_id: supplyId, supply_title: supplyTitle, lines, status: "pending_supervisor", history: [entry] });
+      fail(error);
+      return;
+    }
+    const { error } = await supabase
+      .from("stock_returns")
+      .update({ lines, status: "pending_supervisor", history: [...(cur.history ?? []), entry], updated_at: Date.now() })
+      .eq("supply_id", supplyId);
+    fail(error);
+  },
+
+  async sendBackReturn(supplyId, entry) {
+    const { data: cur, error: readError } = await supabase.from("stock_returns").select("history").eq("supply_id", supplyId).single();
+    fail(readError);
+    const { error } = await supabase
+      .from("stock_returns")
+      .update({ status: "returned_to_chef", history: [...(cur?.history ?? []), entry], updated_at: Date.now() })
+      .eq("supply_id", supplyId);
+    fail(error);
+  },
+
+  async approveReturn(supplyId, entry) {
+    const { error } = await supabase.rpc("approve_return", { p_supply: supplyId, p_entry: entry });
     fail(error);
   },
 
