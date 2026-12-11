@@ -50,6 +50,7 @@ const si = {
   "nav.newList": "අලුත් ලැයිස්තුවක්",
   "nav.users": "ගිණුම්",
   "nav.bills": "බිල්පත්",
+  "nav.stock": "ගබඩාව",
   "nav.reports": "වාර්තා",
   "nav.notifications": "පණිවිඩ",
   "nav.menu": "මෙනුව",
@@ -198,6 +199,7 @@ const si = {
   "notif.msg.transfer": "{by} ({role}) {did}: ඉතුරු කෑම “{title}”",
 
   // ගබඩාව
+  "supply.unit": "ඒකකය",
   "stock.items": "බඩු {n}ක්",
   "stock.exists": "මේ නමින් සහ ඒකකයෙන් බඩුවක් දැනටමත් තියෙනවා.",
 
@@ -304,6 +306,53 @@ const si = {
   "v.recipients": "අඩුම තරමේ එක නමක් දාන්න",
   "v.fix": "රතු පාටින් පෙන්නන තැන් හදන්න.",
 
+  // ගබඩාව
+  "stock.title": "ගබඩාව",
+  "stock.intro": "හාල්, තෙල්, ලුණු, සීනි වගේ ගබඩාවේ තියාගන්න බඩු. කඩෙන් අලුතින් ගන්න බඩු මෙතන දාන්න එපා.",
+  "stock.add": "අලුත් බඩුවක්",
+  "stock.item": "බඩුව",
+  "stock.have": "දැනට තියෙන්නේ",
+  "stock.min": "අඩුම ප්‍රමාණය",
+  "stock.minHint": "මේ ප්‍රමාණයට වඩා අඩු වුණොත් “අඩුයි” කියලා පෙන්නනවා.",
+  "stock.start": "දැනට තියෙන ප්‍රමාණය",
+  "stock.low": "අඩුයි",
+  "stock.lowCount": "අඩු බඩු {n}ක්",
+  "stock.empty": "ගබඩාවේ තාම බඩු නෑ. “අලුත් බඩුවක්” ඔබලා එකතු කරන්න.",
+  "stock.adjust": "ප්‍රමාණය හදන්න",
+  "stock.adjustTitle": "{name} — ප්‍රමාණය හදන්න",
+  "stock.addMore": "එකතු කරන්න (+)",
+  "stock.takeOut": "අඩු කරන්න (−)",
+  "stock.amount": "ප්‍රමාණය",
+  "stock.reason": "හේතුව",
+  "stock.reasonPh": "උදා: ගණන් කරලා බැලුවා / නරක් වුණා",
+  "stock.reasonRequired": "හේතුව ලියන්න.",
+  "stock.history": "ඉතිහාසය",
+  "stock.historyTitle": "{name} — ඉතිහාසය",
+  "stock.noHistory": "තාම වෙනසක් නෑ.",
+  "stock.after": "ඉතුරු",
+  "stock.edit": "වෙනස් කරන්න",
+  "stock.saved": "සේව් කළා.",
+  "stock.startNote": "මුල් ප්‍රමාණය",
+  "stock.reason.issue": "නිකුත් කළා",
+  "stock.reason.receive": "ලැබුණා",
+  "stock.reason.adjust": "හැදුවා",
+  "stock.notEnough": "ගබඩාවේ ඒ තරම් නෑ.",
+  "issue.title": "ගබඩාවෙන් නිකුත් කිරීම",
+  "issue.intro": "ගබඩාවේ තියෙන බඩු විතරක් මෙතනින් අඩු වෙනවා. එක පාරයි කරන්න පුළුවන්.",
+  "issue.need": "ඕන",
+  "issue.inStock": "ගබඩාවේ",
+  "issue.give": "නිකුත් කරන්නේ",
+  "issue.short": "මදි",
+  "issue.fresh": "කඩෙන් අලුතින් ගන්න බඩු {n}ක්",
+  "issue.freshHint": "මේවා ගබඩාවෙන් අඩු වෙන්නේ නෑ.",
+  "issue.allFresh": "මේ බඩු ඔක්කොම කඩෙන් අලුතින් ගන්න ඒවා.",
+  "issue.button": "ගබඩාවෙන් නිකුත් කරන්න",
+  "issue.confirm": "මේ බඩු ගබඩාවෙන් අඩු කරන්නද? මේක ආපහු කරන්න බෑ.",
+  "issue.done": "ගබඩාවෙන් නිකුත් කළා",
+  "issue.doneBy": "{name} · {time}",
+  "issue.shortTitle": "මදි බඩු {n}ක් තියෙනවා",
+  "issue.waiting": "සුපවයිසර් ගබඩාවෙන් නිකුත් කරනකම්.",
+
   // බිල්පත්
   "bills.title": "බිල්පත්",
   "bills.help": "බඩු ගත්ත කඩේ බිල්පතේ ෆොටෝ එකක් දාන්න. ඇප් එක බිල්පත කියවලා පුළුවන් විස්තර පුරවනවා. ෆොටෝ එකත් එක්ක බලලා වැරදි හදලා, නැති ඒවා ලියලා සේව් කරන්න.",
@@ -386,6 +435,9 @@ export function errorText(e: unknown) {
   if (/weak-password/i.test(m)) return translate("v.password");
   if (/invalid-credential|invalid login credentials|invalid_credentials|wrong-password|user-not-found/i.test(m)) return translate("login.failed");
   if (/already-set-up/i.test(m)) return translate("setup.done");
+  if (/stock-exists|stock_items_name_unit_idx/i.test(m)) return translate("stock.exists");
+  if (/not enough stock/i.test(m)) return translate("stock.notEnough");
+  if (/reason is needed/i.test(m)) return translate("stock.reasonRequired");
   if (/weak_password|password should be/i.test(m)) return translate("v.password");
   if (/network|offline|unavailable/i.test(m)) return translate("err.network");
   if (/permission|insufficient/i.test(m)) return translate("err.permission");
