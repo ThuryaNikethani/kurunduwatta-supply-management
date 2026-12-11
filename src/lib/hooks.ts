@@ -8,6 +8,9 @@ import type {
   Bill,
   DocKind,
   Recipe,
+  StockIssue,
+  StockItem,
+  StockMove,
   TransferOut,
   UserProfile,
 } from "./types";
@@ -102,4 +105,26 @@ export function useBills(): Live<Bill[]> {
     [],
   );
   return state;
+}
+
+export function useStock() {
+  const [data, setData] = useState<StockItem[] | null>(null);
+  useEffect(() => backend.watchStock(setData), []);
+  return data;
+}
+
+export function useStockMoves(itemId: string | null) {
+  const [data, setData] = useState<StockMove[] | null>(null);
+  useEffect(() => {
+    if (!itemId) return setData(null);
+    setData(null);
+    return backend.watchStockMoves(itemId, setData);
+  }, [itemId]);
+  return data;
+}
+
+export function useStockIssue(supplyId: string) {
+  const [data, setData] = useState<StockIssue | null | undefined>(undefined);
+  useEffect(() => backend.watchStockIssue(supplyId, setData), [supplyId]);
+  return data;
 }
